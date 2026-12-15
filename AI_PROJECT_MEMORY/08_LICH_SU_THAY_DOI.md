@@ -1,0 +1,9 @@
+# 08. LỊCH SỬ THAY ĐỔI
+
+| Phiên bản | Ngày thay đổi | Nội dung thay đổi | File bị ảnh hưởng | Tác động đến hệ thống |
+| :---: | :---: | :--- | :--- | :--- |
+| `v0.1.0` | 19/11/2026 | Khởi tạo ứng dụng Python Tkinter + OpenPyXL (`Dynamic Schedule Splitter`), script tạo mẫu 17/21 tuần và giao diện Web tương tác bằng React + ExcelJS + JSZip | `python_app/schedule_splitter.py`, `python_app/generate_sample_schedule.py`, `python_app/requirements.txt`, `python_app/README.md`, `src/utils/scheduleEngine.ts`, `src/App.tsx`, `src/index.css`, `src/vite-env.d.ts`, `index.html`, `metadata.json`, `package.json` | Xây dựng hoàn chỉnh hệ thống lõi quét động thời khóa biểu và xuất file Excel 8 cột ở cả Desktop và Web |
+| `v0.1.1` | 19/11/2026 | Ẩn menu `Mã nguồn Python` trên thanh điều hướng desktop, mobile và bỏ nút shortcut `Lấy mã nguồn Python Tkinter` | `src/App.tsx` | Người dùng không còn nhìn thấy hoặc chuyển sang tab `Mã nguồn Python` từ UI; chức năng xử lý Excel không bị ảnh hưởng |
+| `v0.1.2` | 19/11/2026 | Ẩn menu `Cơ chế quét động` khỏi thanh điều hướng desktop và mobile | `src/App.tsx` | Thanh menu gọn lại còn 2 mục: `Xử lý Excel` và `Xem trước lịch` |
+| `v0.1.3` | 14/12/2026 | Thiết lập cơ chế bộ nhớ dài hạn `AI_PROJECT_MEMORY/` gồm 10 file tài liệu tiếng Việt | `AI_PROJECT_MEMORY/00_TONG_QUAN_DU_AN.md` ... `AI_PROJECT_MEMORY/09_HUONG_DAN_TIEP_QUAN.md` | Không thay đổi source code ứng dụng; giúp mọi phiên AI sau khôi phục đầy đủ ngữ cảnh dự án |
+| `v0.1.4` | 14/12/2026 | Tạo script Python (`pandas + openpyxl`) chuyển đổi sang mẫu 7 cột tiếng Việt (`Sheet1`, `Ngày` kiểu `datetime` `yyyy-mm-dd hh:mm:ss`) | `python_app/convert_to_template.py`, `python_app/requirements.txt`, `AI_PROJECT_MEMORY/*` | Bổ sung công cụ chuyển đổi sang mẫu 7 cột tiếng Việt mà không làm phá vỡ logic 8 cột hiện có |
