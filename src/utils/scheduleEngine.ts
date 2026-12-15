@@ -83,6 +83,10 @@ export function formatDateDDMMYYYY(d: Date): string {
   return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
+export function formatDateYYYYMMDDMidnight(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} 00:00:00`;
+}
+
 function parseDateDDMMYYYY(str: string): Date {
   const parts = str.trim().split('/');
   if (parts.length !== 3) {
@@ -418,9 +422,9 @@ export async function exportSubjectWorkbookBuffer(
 ): Promise<{ filename: string; buffer: ArrayBuffer }> {
   const sessions = getSubjectSessions(parseResult, subject, lecturerName);
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(subject.slice(0, 31));
+  const ws = wb.addWorksheet('Sheet1');
 
-  const headers = ['Term', 'Date', 'Slot', 'Room', 'Lecturer', 'Subject', 'Session No.', 'Class'];
+  const headers = ['Ngày', 'Ca học', 'Tên phòng', 'Giảng viên', 'Mã môn', 'Buổi học', 'Tên lớp'];
   const headerRow = ws.addRow(headers);
   headerRow.height = 28;
 
@@ -439,21 +443,31 @@ export async function exportSubjectWorkbookBuffer(
   });
 
   sessions.forEach((s, idx) => {
+    // Dùng Date.UTC để ExcelJS ghi đúng số serial ngày tại 00:00:00 bất kể múi giờ trình duyệt
+    const excelDateUtc = new Date(
+      Date.UTC(s.dateObj.getFullYear(), s.dateObj.getMonth(), s.dateObj.getDate(), 0, 0, 0)
+    );
     const row = ws.addRow([
-      s.term,
-      s.dateStr,
-      s.slot,
-      s.room,
-      s.lecturer,
-      s.subject,
-      s.sessionNo,
-      s.className,
+      excelDateUtc,
+      Math.trunc(s.slot),
+      String(s.room),
+      String(s.lecturer),
+      String(s.subject),
+      Math.trunc(s.sessionNo),
+      String(s.className),
     ]);
     row.height = 22;
-    row.eachCell((cell) => {
+    row.eachCell((cell, colNumber) => {
       cell.font = { name: 'Calibri', size: 11, color: { argb: 'FF1E293B' } };
       cell.alignment = { horizontal: 'center', vertical: 'middle' };
       cell.border = thinBorder;
+      if (colNumber === 1) {
+        cell.numFmt = 'yyyy-mm-dd hh:mm:ss';
+      } else if (colNumber === 2 || colNumber === 6) {
+        cell.numFmt = '0';
+      } else {
+        cell.numFmt = '@';
+      }
       if (idx % 2 === 1) {
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
       }
@@ -466,14 +480,13 @@ export async function exportSubjectWorkbookBuffer(
     let maxLen = header.length;
     sessions.forEach((s) => {
       const vals = [
-        s.term,
-        s.dateStr,
-        String(s.slot),
-        s.room,
-        s.lecturer,
-        s.subject,
-        String(s.sessionNo),
-        s.className,
+        formatDateYYYYMMDDMidnight(s.dateObj),
+        String(Math.trunc(s.slot)),
+        String(s.room),
+        String(s.lecturer),
+        String(s.subject),
+        String(Math.trunc(s.sessionNo)),
+        String(s.className),
       ];
       if (vals[colIdx].length > maxLen) {
         maxLen = vals[colIdx].length;

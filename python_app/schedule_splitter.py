@@ -405,16 +405,17 @@ def scan_schedule_workbook(file_path: str) -> ParseResult:
 # XUẤT FILE EXCEL CON CHO TỪNG MÔN HỌC (EXPORTER)
 # ==============================================================================
 
+EXPORT_SHEET_NAME = "Sheet1"
 EXPORT_COLUMNS = [
-    "Term",
-    "Date",
-    "Slot",
-    "Room",
-    "Lecturer",
-    "Subject",
-    "Session No.",
-    "Class",
+    "Ngày",
+    "Ca học",
+    "Tên phòng",
+    "Giảng viên",
+    "Mã môn",
+    "Buổi học",
+    "Tên lớp",
 ]
+DATE_NUMBER_FORMAT = "yyyy-mm-dd hh:mm:ss"
 
 
 def export_subject_schedules(
@@ -424,7 +425,8 @@ def export_subject_schedules(
 ) -> List[str]:
     """
     Nhóm dữ liệu theo từng môn học, sắp xếp tăng dần theo thời gian,
-    đánh số thứ tự buổi học (Session No.) và xuất ra các file <Class>_<Subject>.xlsx.
+    đánh số thứ tự buổi học (1, 2, 3...) và xuất ra các file <Class>_<Subject>.xlsx
+    theo đúng mẫu 7 cột tiếng Việt (Sheet1, cột Ngày kiểu datetime yyyy-mm-dd hh:mm:ss).
     Trả về danh sách đường dẫn các file đã tạo.
     """
     out_path = Path(output_dir)
@@ -446,7 +448,7 @@ def export_subject_schedules(
     thin_side = Side(style="thin", color="CBD5E1")
     cell_border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
-    class_name = parse_result.metadata.class_name
+    class_name = str(parse_result.metadata.class_name)
 
     for subject in sorted(grouped.keys()):
         # Sắp xếp buổi học theo trình tự thời gian tăng dần (Ngày -> Tiết)
@@ -455,9 +457,9 @@ def export_subject_schedules(
 
         wb = openpyxl.Workbook()
         ws = wb.active
-        ws.title = subject[:31]  # Tên sheet tối đa 31 ký tự trong Excel
+        ws.title = EXPORT_SHEET_NAME
 
-        # Ghi dòng tiêu đề
+        # Dòng 1: Ghi 7 tiêu đề cột chuẩn tiếng Việt
         ws.append(EXPORT_COLUMNS)
         ws.row_dimensions[1].height = 28
         for col_idx in range(1, len(EXPORT_COLUMNS) + 1):
@@ -467,17 +469,24 @@ def export_subject_schedules(
             cell.alignment = center_align
             cell.border = cell_border
 
-        # Ghi dữ liệu từng buổi học với Session No. tăng dần từ 1
+        # Ghi dữ liệu từng buổi học (không thêm cột, không thêm dòng phụ hay ghi chú)
         for idx, session in enumerate(sessions, start=1):
+            ngay_dt = datetime(
+                session.date_obj.year,
+                session.date_obj.month,
+                session.date_obj.day,
+                0,
+                0,
+                0,
+            )
             row_values = [
-                session.term,
-                session.date_str,
-                session.slot,
-                session.room,
-                lecturer_name,
-                session.subject,
-                idx,
-                session.class_name,
+                ngay_dt,
+                int(session.slot),
+                str(session.room),
+                str(lecturer_name),
+                str(session.subject),
+                int(idx),
+                str(session.class_name),
             ]
             ws.append(row_values)
             excel_row = idx + 1
@@ -488,6 +497,12 @@ def export_subject_schedules(
                 cell.font = data_font
                 cell.alignment = center_align
                 cell.border = cell_border
+                if col_idx == 1:
+                    cell.number_format = DATE_NUMBER_FORMAT
+                elif col_idx in (2, 6):
+                    cell.number_format = "0"
+                else:
+                    cell.number_format = "@"
                 if idx % 2 == 0:
                     cell.fill = zebra_fill
 
@@ -500,7 +515,10 @@ def export_subject_schedules(
             max_len = 0
             for row_idx in range(1, ws.max_row + 1):
                 val = ws.cell(row=row_idx, column=col_idx).value
-                text_len = len(str(val)) if val is not None else 0
+                if isinstance(val, datetime):
+                    text_len = 19  # Độ dài chuỗi "YYYY-MM-DD HH:MM:SS"
+                else:
+                    text_len = len(str(val)) if val is not None else 0
                 if text_len > max_len:
                     max_len = text_len
             ws.column_dimensions[col_letter].width = max(max_len + 6, 12)

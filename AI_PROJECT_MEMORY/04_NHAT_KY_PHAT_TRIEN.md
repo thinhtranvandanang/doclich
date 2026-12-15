@@ -81,3 +81,25 @@
   - **Chưa xác minh thực thi**: Container chưa cài `pandas` và `openpyxl` (`ModuleNotFoundError: No module named 'pandas'`), nên chưa chạy tạo file `.xlsx` thực tế trong container.
 - **Công việc còn dang dở**: Chờ người dùng chạy thử trên máy có cài `pandas` + `openpyxl` và xác nhận có muốn tích hợp định dạng 7 cột tiếng Việt này trực tiếp vào `schedule_splitter.py` và Web App hay không.
 
+---
+
+## Phiên bản / Mốc 6 — Tích hợp chuẩn xuất 7 cột tiếng Việt vào `schedule_splitter.py` và Web App
+- **Ngày thực hiện**: 14/12/2026
+- **Yêu cầu người dùng**: Xác nhận (`"có"`) tích hợp định dạng xuất 7 cột tiếng Việt (`Sheet1`, cột A: `Ngày` kiểu `datetime` format `yyyy-mm-dd hh:mm:ss`, `Ca học`, `Tên phòng`, `Giảng viên`, `Mã môn`, `Buổi học`, `Tên lớp`, bỏ cột `Term`) trực tiếp vào `schedule_splitter.py` và giao diện Web.
+- **Kế hoạch thực hiện**:
+  1. Cập nhật `export_subject_schedules` trong `python_app/schedule_splitter.py` xuất sheet `Sheet1` với 7 cột tiếng Việt, `datetime` thật giờ `00:00:00`, `int` cho `Ca học` & `Buổi học`, `str` cho các cột còn lại.
+  2. Cập nhật `exportSubjectWorkbookBuffer` trong `src/utils/scheduleEngine.ts` dùng `Date.UTC` + `numFmt = 'yyyy-mm-dd hh:mm:ss'` và `Sheet1`.
+  3. Cập nhật bảng xem trước 7 cột tiếng Việt trong `src/App.tsx`.
+  4. Kiểm thử đọc lại file `.xlsx` xuất ra từ `ExcelJS`, chạy `py_compile`, `vite build` và `tsc --noEmit`.
+- **Những thay đổi đã thực hiện**:
+  - `python_app/schedule_splitter.py`: Đổi `EXPORT_SHEET_NAME = "Sheet1"`, `EXPORT_COLUMNS` 7 cột tiếng Việt, ép kiểu và set `number_format` tương ứng từng cột.
+  - `src/utils/scheduleEngine.ts`: Thêm `formatDateYYYYMMDDMidnight`, cập nhật `exportSubjectWorkbookBuffer` xuất `Sheet1` 7 cột tiếng Việt với `Date.UTC` để chống lệch múi giờ.
+  - `src/App.tsx`: Cập nhật bảng xem trước (`Xem trước lịch`) sang 7 cột tiếng Việt, hỗ trợ lọc cả định dạng `YYYY-MM-DD`.
+- **Các file đã sửa**: `python_app/schedule_splitter.py`, `src/utils/scheduleEngine.ts`, `src/App.tsx`.
+- **Kết quả kiểm tra**:
+  - Kiểm thử `npx tsx` xuất `PC2204_CSI104.xlsx` và đọc ngược lại bằng `ExcelJS`: Sheet `['Sheet1']`, headers `['Ngày', 'Ca học', 'Tên phòng', 'Giảng viên', 'Mã môn', 'Buổi học', 'Tên lớp']`, 33 dòng (`1` header + `32` buổi), `A2` là `Date` `2026-09-09T00:00:00.000Z` với `numFmt: "yyyy-mm-dd hh:mm:ss"`, `Ca học`/`Buổi học` là `number` (`numFmt: "0"`), các cột còn lại là `string` (`numFmt: "@"`).
+  - `python3 -m py_compile` cho cả 3 file Python: Thành công (`py_compile OK`).
+  - `compile_applet` (`vite build`) & `lint_applet` (`tsc --noEmit`): Thành công.
+- **Công việc còn dang dở**: Kiểm thử trực tiếp trên máy người dùng với file `Schedule.xlsx` thật và chạy thực tế GUI Tkinter.
+
+

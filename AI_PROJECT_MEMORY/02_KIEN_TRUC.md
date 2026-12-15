@@ -14,7 +14,7 @@ Dự án hiện tồn tại dưới dạng **hai ứng dụng đồng bộ về 
     - Lưới hiển thị metadata bóc tách tự động (`Class`, `Room`, `Term`, khoảng ngày, ca học, tổng thời lượng, danh sách các khối tuần đã quét động, danh sách ghi chú đã lọc).
     - Bảng phân công Giảng viên theo từng môn học và các nút xuất từng file `.xlsx` hoặc xuất toàn bộ `.zip`.
   - **Tab `preview` (Xem trước lịch)**:
-    - Bộ chọn môn học dạng segmented tabs, ô tìm kiếm nhanh theo ngày/tiết/buổi/giảng viên và bảng 8 cột chuẩn giống cấu trúc file xuất.
+    - Bộ chọn môn học dạng segmented tabs, ô tìm kiếm nhanh theo ngày (`dd/mm/yyyy` hoặc `yyyy-mm-dd`), tiết, buổi, giảng viên và bảng 7 cột tiếng Việt (`Ngày`, `Ca học`, `Tên phòng`, `Giảng viên`, `Mã môn`, `Buổi học`, `Tên lớp`) hiển thị ngày dạng `YYYY-MM-DD 00:00:00` khớp với file xuất.
 - **Styling (`src/index.css`)**: Tailwind CSS v4 (`@import "tailwindcss";`) kết hợp lớp `.tabular-nums` và font biến CSS.
 
 ## 3. Backend
@@ -35,13 +35,13 @@ Dự án hiện tồn tại dưới dạng **hai ứng dụng đồng bộ về 
 - `detectBlockDayColumns(ws, weekdayRow, blockHeaderText)`: Đếm động số cột ngày (7, 14, 21...) theo nhãn thứ/CN hoặc nhãn `Tuần X-Y`.
 - `normalizeAndValidateSubject(raw)`: Lọc dấu tiếng Việt, từ khóa không phải môn học (`NGHI`, `LE`, `HOLIDAY`, `EXAM`, ...), kiểm tra mẫu mã môn `^[A-Z]{2,8}[-_]?[A-Z0-9]*\d[A-Z0-9]*$`.
 - `getSubjectSessions(parseResult, subject, lecturerName)`: Sắp xếp theo ngày & tiết tăng dần và gán `sessionNo`.
-- `exportSubjectWorkbookBuffer(...)` & `exportAllSubjectsZip(...)`: Tạo file `.xlsx` định dạng đẹp và đóng gói `.zip`.
+- `exportSubjectWorkbookBuffer(...)` & `exportAllSubjectsZip(...)`: Tạo file `.xlsx` với sheet `Sheet1` gồm 7 cột tiếng Việt (`Ngày` dùng `Date.UTC` + `numFmt = 'yyyy-mm-dd hh:mm:ss'`, `Ca học` & `Buổi học` kiểu số nguyên `numFmt = '0'`, các cột còn lại kiểu text `numFmt = '@'`), đóng gói `.zip`.
 - `generateSampleScheduleBuffer(...)`: Sinh workbook mẫu 17 tuần / 21 tuần để kiểm thử ngay trên trình duyệt.
 
 ### B. Module Python Desktop (`python_app/schedule_splitter.py`)
 - **Data models**: `ScheduleMetadata`, `SessionRecord`, `ParseResult`.
 - **Core parser**: `parse_header_metadata`, `normalize_and_validate_subject`, `_detect_block_day_columns`, `scan_schedule_workbook`.
-- **Exporter**: `export_subject_schedules` (dùng `openpyxl.styles` tạo border, fill `#DCE6F1`, zebra row `#F8FAFC`, `freeze_panes = "A2"`, auto-adjust column width).
+- **Exporter**: `export_subject_schedules` xuất sheet `Sheet1` gồm 7 cột tiếng Việt (`Ngày` kiểu `datetime` `yyyy-mm-dd hh:mm:ss` giờ `00:00:00`, `Ca học` & `Buổi học` kiểu `int`, các cột còn lại kiểu `str`, giữ định dạng bảng tính gọn đẹp).
 - **GUI**: Lớp `ScheduleSplitterApp` xây dựng bằng `tkinter` + `ttk.Treeview`, hỗ trợ chọn file, chỉnh sửa nhanh giảng viên trực tiếp bằng phím `Enter` để nhảy sang môn kế tiếp, chọn thư mục xuất và thông báo kết quả.
 
 ### C. Module tạo mẫu kiểm thử Python (`python_app/generate_sample_schedule.py`)

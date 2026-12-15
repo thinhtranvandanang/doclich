@@ -14,6 +14,7 @@ import requirementsTxt from '../python_app/requirements.txt?raw';
 import {
   exportAllSubjectsZip,
   exportSubjectWorkbookBuffer,
+  formatDateYYYYMMDDMidnight,
   generateSampleScheduleBuffer,
   getSubjectSessions,
   parseScheduleBuffer,
@@ -238,6 +239,7 @@ export default function App() {
     return list.filter(
       (s) =>
         s.dateStr.toLowerCase().includes(query) ||
+        formatDateYYYYMMDDMidnight(s.dateObj).toLowerCase().includes(query) ||
         String(s.slot).includes(query) ||
         s.lecturer.toLowerCase().includes(query) ||
         String(s.sessionNo).includes(query)
@@ -713,7 +715,7 @@ export default function App() {
                   Chưa có dữ liệu để xem trước
                 </p>
                 <p className="text-sm text-slate-600">
-                  Hãy chọn file Schedule.xlsx hoặc nạp dữ liệu mẫu 17 tuần / 21 tuần để kiểm tra 8 cột dữ liệu chuẩn.
+                  Hãy chọn file Schedule.xlsx hoặc nạp dữ liệu mẫu 17 tuần / 21 tuần để kiểm tra 7 cột dữ liệu chuẩn (Sheet1).
                 </p>
                 <div className="flex justify-center gap-3">
                   <button
@@ -774,14 +776,13 @@ export default function App() {
                   <table className="w-full text-sm text-center">
                     <thead className="bg-[#DCE6F1] border-b border-slate-300 text-xs font-bold text-slate-900">
                       <tr>
-                        <th className="py-3 px-4">Term</th>
-                        <th className="py-3 px-4">Date</th>
-                        <th className="py-3 px-4">Slot</th>
-                        <th className="py-3 px-4">Room</th>
-                        <th className="py-3 px-4">Lecturer</th>
-                        <th className="py-3 px-4">Subject</th>
-                        <th className="py-3 px-4">Session No.</th>
-                        <th className="py-3 px-4">Class</th>
+                        <th className="py-3 px-4">Ngày</th>
+                        <th className="py-3 px-4">Ca học</th>
+                        <th className="py-3 px-4">Tên phòng</th>
+                        <th className="py-3 px-4">Giảng viên</th>
+                        <th className="py-3 px-4">Mã môn</th>
+                        <th className="py-3 px-4">Buổi học</th>
+                        <th className="py-3 px-4">Tên lớp</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 tabular-nums">
@@ -790,8 +791,9 @@ export default function App() {
                           key={`${row.subject}-${row.sessionNo}`}
                           className="even:bg-slate-50/70 hover:bg-blue-50/30"
                         >
-                          <td className="py-2.5 px-4 text-slate-700">{row.term}</td>
-                          <td className="py-2.5 px-4 font-mono text-slate-900">{row.dateStr}</td>
+                          <td className="py-2.5 px-4 font-mono text-slate-900">
+                            {formatDateYYYYMMDDMidnight(row.dateObj)}
+                          </td>
                           <td className="py-2.5 px-4 font-mono text-slate-800">{row.slot}</td>
                           <td className="py-2.5 px-4 font-mono text-slate-700">{row.room}</td>
                           <td className="py-2.5 px-4 text-slate-800">
@@ -808,7 +810,7 @@ export default function App() {
                       ))}
                       {previewSessions.length === 0 && (
                         <tr>
-                          <td colSpan={8} className="py-8 text-slate-500">
+                          <td colSpan={7} className="py-8 text-slate-500">
                             Không tìm thấy buổi học nào khớp với bộ lọc.
                           </td>
                         </tr>
@@ -973,8 +975,8 @@ export default function App() {
                 <li>
                   <span className="font-mono font-semibold text-slate-900 mr-2">05.</span>
                   Sắp xếp theo trình tự thời gian tăng dần, đánh{' '}
-                  <span className="font-mono text-xs">Session No. = 1..N</span> và xuất file{' '}
-                  <span className="font-mono text-xs">&lt;Class&gt;_&lt;Subject&gt;.xlsx</span> 8 cột chuẩn.
+                  <span className="font-mono text-xs">Buổi học = 1..N</span> và xuất file{' '}
+                  <span className="font-mono text-xs">&lt;Class&gt;_&lt;Subject&gt;.xlsx</span> 7 cột chuẩn (Sheet1).
                 </li>
               </ol>
             </section>

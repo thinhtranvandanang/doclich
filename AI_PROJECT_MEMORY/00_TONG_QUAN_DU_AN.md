@@ -25,8 +25,8 @@ Giải pháp hiện tại trong dự án gồm 2 thành phần song song:
 - Tính ngày thực tế liên tục từng ngày (`current_date += timedelta(days=1)` / `addDays`) bắt đầu từ `Date_Begin`.
 - Chuẩn hóa mã môn học (in hoa, bỏ khoảng trắng thừa) và lọc bỏ ô trống hoặc chuỗi ghi chú sự kiện/ngày nghỉ (ví dụ: `"Nghỉ lễ 2/9"`, `"Khai giảng K22"`).
 - Gom danh sách các môn học duy nhất và cho phép người dùng nhập/cập nhật tên Giảng viên (`Lecturer`) cho từng môn.
-- Sắp xếp buổi học theo trình tự thời gian tăng dần và đánh số thứ tự buổi học (`Session No.`: `1, 2, 3...`).
-- Xuất file Excel `<Class>_<Subject>.xlsx` gồm 8 cột chuẩn (`Term`, `Date`, `Slot`, `Room`, `Lecturer`, `Subject`, `Session No.`, `Class`) có định dạng căn giữa, viền border, tô nền header, cố định dòng tiêu đề và tự động căn chỉnh độ rộng cột.
+- Sắp xếp buổi học theo trình tự thời gian tăng dần và đánh số thứ tự buổi học (`Buổi học`: `1, 2, 3...`).
+- Xuất file Excel `<Class>_<Subject>.xlsx` với sheet `Sheet1` gồm đúng 7 cột chuẩn tiếng Việt (`Ngày`, `Ca học`, `Tên phòng`, `Giảng viên`, `Mã môn`, `Buổi học`, `Tên lớp`), cột `Ngày` kiểu `datetime` (`yyyy-mm-dd hh:mm:ss`, giờ `00:00:00`), `Ca học` & `Buổi học` kiểu số nguyên, các cột còn lại kiểu text, bỏ cột `Term`.
 - Tạo file `Schedule.xlsx` mẫu (17 tuần ca chiều, 21 tuần ca sáng) để kiểm thử.
 
 ## 5. Công nghệ đang sử dụng
@@ -41,5 +41,5 @@ Giải pháp hiện tại trong dự án gồm 2 thành phần song song:
 ### Thành phần Python Desktop (`python_app/`)
 - **Ngôn ngữ**: Python 3 (đã kiểm tra trên môi trường là Python `3.11.2`)
 - **GUI**: `tkinter` / `ttk` (thư viện chuẩn Python)
-- **Xử lý Excel**: `openpyxl>=3.1.2`
-- **Xử lý chuỗi & ngày tháng**: `re`, `datetime`, `dataclasses`, `pathlib` (thư viện chuẩn Python)
+- **Xử lý Excel & Bảng dữ liệu**: `openpyxl>=3.1.2`, `pandas>=2.0.0`
+- **Xử lý chuỗi & ngày tháng**: `re`, `datetime`, `dataclasses`, `pathlib`, `argparse` (thư viện chuẩn Python)
